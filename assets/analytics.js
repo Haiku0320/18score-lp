@@ -30,13 +30,21 @@ window.GA_MEASUREMENT_ID = "G-31S26FWTV6";
     allow_ad_personalization_signals: false,
     restricted_data_processing: true
   });
-})();
 
-/* Count movement to the TestFlight registration page, not accepted registrations. */
-document.addEventListener("click", function (event) {
-  var target = event.target;
-  var link = target && target.closest ? target.closest('a[href*="signup"]') : null;
-  if (link && typeof window.gtag === "function") {
-    window.gtag("event", "signup_click", { location: link.className || "cta" });
-  }
-});
+  /* Count App Store CTA clicks, not completed downloads or registrations. */
+  document.addEventListener("click", function (event) {
+    var target = event.target;
+    var link = target && target.closest ? target.closest("a.app-store-link[href]") : null;
+    if (!link || typeof window.gtag !== "function") return;
+
+    var url = new URL(link.href);
+    if (url.origin !== "https://apps.apple.com" ||
+        !/\/id6809644260\/?$/.test(url.pathname)) return;
+
+    window.gtag("event", "app_store_click", {
+      location: link.getAttribute("data-location") || "cta",
+      link_url: link.href,
+      transport_type: "beacon"
+    });
+  });
+})();
